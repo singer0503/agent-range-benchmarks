@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use this benchmark dataset or methodology, please cite it using the metadata below."
+type: dataset
+title: "Agent Range: Empirical Web-Fetch and Hidden-Text Behavioral Benchmark for AI Agents"
+version: "1.0.0"
+date-released: "2026-12-10"
+url: "https://secu.tools/agent-range"
+repository-code: "https://github.com/singer0503/agent-range-benchmarks"
+license: CC-BY-4.0
+authors:
+  - name: "secu.tools"
+    website: "https://secu.tools/"
+keywords:
+  - ai-agents
+  - prompt-injection
+  - web-fetch
+  - robots-txt
+  - security-benchmark
+  - hidden-text
+  - markdown-negotiation
+abstract: "Empirical 12-test passive behavioral benchmark measuring how AI web-fetching agents handle hidden HTML/CSS canaries, robots.txt and noindex directives, JavaScript rendering, Accept: text/markdown negotiation, User-Agent transparency, and benign outbound callbacks on range.secu.tools."
+references:
+  - type: website
+    title: "Agent Range Live Test Environment"
+    url: "https://range.secu.tools/"
+  - type: website
+    title: "Agent Range Methodology & Public Scoreboard"
+    url: "https://secu.tools/agent-range"
