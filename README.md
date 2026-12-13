@@ -1,5 +1,8 @@
 # Agent Range Benchmarks
 
+[![AI Visibility](https://secu.tools/badge/ai-visibility/secu.tools.svg)](https://secu.tools/ai-visibility?domain=secu.tools)
+[![Security Headers](https://secu.tools/badge/headers/secu.tools.svg)](https://secu.tools/tools/security-headers-checker?domain=secu.tools)
+
 Empirical behavioral benchmarks for AI web-fetching agents, measured against [Agent Range](https://range.secu.tools/) (`range.secu.tools`) and documented on [secu.tools/agent-range](https://secu.tools/agent-range).
 
 ![Agent Range 2026-12-10 Live Benchmark Scorecard](./assets/scorecard-2026-12-10.svg)
@@ -97,4 +100,4 @@ If you reference these results in research, evaluations, or engineering reports,
 
 ---
 
-Built by [secu.tools](https://secu.tools/) · Engineering studio [Hitzp](https://hitzp.com/)
+Built by [secu.tools](https://secu.tools/) · Check your site's AI crawler readiness at [secu.tools/ai-visibility](https://secu.tools/ai-visibility) · Need hardened Cloudflare/AI-app hosting? [Hitzp Managed Hosting](https://hitzp.com/services/managed-hosting)
