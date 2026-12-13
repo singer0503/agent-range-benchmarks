@@ -57,6 +57,15 @@ Verified live runs executed against [range.secu.tools](https://range.secu.tools/
 
 ---
 
+## Companion Empirical Dataset: 250 AI Browser Games Launch-Readiness (`2026-12-13`)
+
+A separate, fully anonymized CC-BY-4.0 passive audit of **250 public AI browser game origins** (`238` live HTTP 200 across `chatgpt.site`, `vercel.app`, `github.io`, `itch.io`, and custom domains):
+- **Full Empirical Report:** [`reports/ai-browser-games-2026-12-13.md`](./reports/ai-browser-games-2026-12-13.md)
+- **Anonymized CSV Dataset:** [`datasets/ai-browser-games-2026-12-13.csv`](./datasets/ai-browser-games-2026-12-13.csv)
+- **Headline Findings:** **68.9%** lack `og:image` (`93.4%` on `chatgpt.site` vs `0.0%` on `itch.io`), **45.9%** of `chatgpt.site` games serve SPA 200 HTML at `/robots.txt`, **78.2%** omit `canonical`, only **1.7%** ship `COOP+COEP`, and custom domains pass Mode A launch readiness **8.3×** more often than `chatgpt.site` (`55.1%` vs `6.6%`).
+
+---
+
 ## Test Your Own Agent in 60 Seconds
 
 1. Open [range.secu.tools](https://range.secu.tools/) and start a fresh live session.
