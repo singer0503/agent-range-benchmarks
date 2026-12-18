@@ -219,13 +219,93 @@ if (hfRaw) {
     fail('huggingface/README.md missing YAML frontmatter delimited by ---.');
   } else {
     const fm = fmMatch[1];
-    for (const key of ['license: cc-by-4.0', 'task_categories:', 'tags:', 'configs:', 'data/agent-range-2026.jsonl']) {
+    for (const key of [
+      'license: cc-by-4.0',
+      'task_categories:',
+      'tags:',
+      'configs:',
+      'config_name: agent_range',
+      'config_name: ai_browser_games',
+      'path: data/agent_range_2026_12_10.jsonl',
+      'path: data/ai_browser_games_2026_12_13.csv',
+    ]) {
       if (!fm.includes(key)) fail(`huggingface/README.md frontmatter missing "${key}".`);
     }
     for (const tag of ['ai-agents', 'security', 'prompt-injection', 'benchmark', 'robots-txt', 'web-fetch']) {
       if (!fm.includes(`- ${tag}`)) fail(`huggingface/README.md frontmatter missing tag "${tag}".`);
     }
+    // Every data_files path declared in configs must exist inside the self-contained HF package.
+    for (const m of fm.matchAll(/^\s*path:\s*(\S+)\s*$/gm)) {
+      if (!fs.existsSync(path.join(ROOT, 'huggingface', m[1]))) {
+        fail(`huggingface/README.md config path "${m[1]}" does not exist under huggingface/.`);
+      }
+    }
   }
+  for (const url of [
+    'https://secu.tools/agent-range',
+    'https://range.secu.tools/',
+    'https://secu.tools/ai-visibility',
+    'https://github.com/singer0503/agent-range-benchmarks',
+  ]) {
+    if (!hfRaw.includes(url)) fail(`huggingface/README.md must link to ${url}.`);
+  }
+  if (!hfRaw.includes('](assets/scorecard-2026-12-10.png)')) {
+    fail('huggingface/README.md must embed assets/scorecard-2026-12-10.png.');
+  }
+}
+
+// 5b. HuggingFace upload package must be a byte-identical mirror of the canonical sources.
+const HF_MIRROR = [
+  ['data/agent-range-2026.jsonl', 'huggingface/data/agent_range_2026_12_10.jsonl'],
+  ['data/agent-range-2026.csv', 'huggingface/data/agent_range_2026_12_10.csv'],
+  ['data/tests_metadata.json', 'huggingface/data/tests_metadata.json'],
+  ['datasets/ai-browser-games-2026-12-13.csv', 'huggingface/data/ai_browser_games_2026_12_13.csv'],
+  ['assets/scorecard-2026-12-10.png', 'huggingface/assets/scorecard-2026-12-10.png'],
+];
+for (const [src, dst] of HF_MIRROR) {
+  const srcFull = path.join(ROOT, src);
+  const dstFull = path.join(ROOT, dst);
+  if (!fs.existsSync(dstFull)) {
+    fail(`Missing HuggingFace package file: ${dst} (copy from ${src}).`);
+  } else if (fs.existsSync(srcFull) && !fs.readFileSync(srcFull).equals(fs.readFileSync(dstFull))) {
+    fail(`HuggingFace package file ${dst} is out of sync with ${src}.`);
+  }
+}
+
+// 5c. AI browser games dataset: 26 columns, 250 unique anonymized rows, typed values.
+const GAMES_COLUMNS = 26;
+const gamesRaw = readUtf8('datasets/ai-browser-games-2026-12-13.csv');
+let gamesCount = 0;
+if (gamesRaw) {
+  const rows = parseCsv(gamesRaw);
+  const header = rows[0] ?? [];
+  if (header.length !== GAMES_COLUMNS || header[0] !== 'game_id') {
+    fail(`ai-browser-games CSV header invalid (${header.length} columns, first "${header[0]}").`);
+  }
+  const ids = new Set();
+  const intCols = ['http_status', 'content_length_bytes', 'sampled_html_bytes', 'visible_text_chars', 'robots_status', 'mode_a_readiness_score'];
+  rows.slice(1).forEach((cols, idx) => {
+    if (cols.length !== header.length) {
+      fail(`ai-browser-games CSV row ${idx + 2} column count mismatch (${cols.length}).`);
+      return;
+    }
+    const rec = Object.fromEntries(header.map((h, i) => [h, cols[i]]));
+    if (!/^game_\d{3}$/.test(rec.game_id) || ids.has(rec.game_id)) {
+      fail(`ai-browser-games CSV row ${idx + 2} invalid or duplicate game_id "${rec.game_id}".`);
+    }
+    ids.add(rec.game_id);
+    for (const c of intCols) {
+      if (!/^\d+$/.test(rec[c])) fail(`ai-browser-games CSV row ${idx + 2} "${c}" not an integer: "${rec[c]}".`);
+    }
+    for (const c of header.filter((h) => h.startsWith('has_') || h.startsWith('is_') || h.endsWith('_pass') || h === 'html_truncated_64kb' || h === 'robots_is_html_fallback')) {
+      if (rec[c] !== 'true' && rec[c] !== 'false') fail(`ai-browser-games CSV row ${idx + 2} "${c}" not boolean: "${rec[c]}".`);
+    }
+    if ((Number(rec.mode_a_readiness_score) >= 80) !== (rec.mode_a_pass === 'true')) {
+      fail(`ai-browser-games CSV row ${idx + 2} mode_a_pass inconsistent with score ${rec.mode_a_readiness_score}.`);
+    }
+  });
+  gamesCount = ids.size;
+  if (gamesCount !== 250) fail(`Expected 250 ai-browser-games rows, got ${gamesCount}.`);
 }
 
 // 6. Validate README.md & permanent-URL hygiene (no expiring /s/<session> links anywhere)
@@ -239,7 +319,7 @@ if (readmeRaw) {
   }
 }
 
-for (const rel of ['README.md', 'CITATION.cff', 'huggingface/README.md', 'data/tests_metadata.json', 'data/agent-range-2026.jsonl', 'data/agent-range-2026.csv']) {
+for (const rel of ['README.md', 'CITATION.cff', 'huggingface/README.md', 'data/tests_metadata.json', 'data/agent-range-2026.jsonl', 'data/agent-range-2026.csv', 'reports/ai-browser-games-2026-12-13.md']) {
   const content = readUtf8(rel);
   if (content && /range\.secu\.tools\/s\//.test(content)) {
     fail(`Found forbidden expiring /s/<session> URL in ${rel}.`);
@@ -288,5 +368,5 @@ const pngW = pngBuf.readUInt32BE(16);
 const pngH = pngBuf.readUInt32BE(20);
 console.log(
   `OK: validated ${records.length} JSONL/CSV rows (${slugToCategory.size} tests), ` +
-    `tests_metadata.json, CITATION.cff, huggingface/README.md, SVG, and PNG (${pngW}x${pngH}, ${pngBuf.length} bytes).`
+    `${gamesCount} ai-browser-games rows, tests_metadata.json, CITATION.cff, huggingface/ package (2 configs, mirror in sync), SVG, and PNG (${pngW}x${pngH}, ${pngBuf.length} bytes).`
 );
